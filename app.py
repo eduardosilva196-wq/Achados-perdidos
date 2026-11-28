@@ -1,0 +1,62 @@
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from conexao import conectar
+
+app = Flask(__name__)
+CORS(app)
+
+@app.route("/itens", methods=["GET"])
+def listar_itens():
+    conn = conectar()
+    cursor = conn.cursor(dictionary=True)
+    
+    cursor.execute("SELECT * FROM itens ORDER BY id DESC")
+    lista = cursor.fetchall()
+    
+    cursor.close()
+    conn.close()
+    
+    return jsonify(lista), 200
+
+@app.route("/itens", methods=["POST"])
+def criar_item():
+    dados = request.get_json()
+    
+    if not dados.get("titulo") or not dados.get("local_encontrado"):
+        return jsonify({"erro": "Título e local são obrigatórios"}), 400
+    
+    conn = conectar()
+    cursor = conn.cursor()
+    
+    sql = """""INSERT INTO itens (titulo, descricao, local_encontrado, data_encontro) VALUES (%s, %s, %s, %s)"""
+    valores = (
+        dados["titulo"], 
+        dados.get("descricao"), 
+        dados["local_encontrado"], 
+        dados.get("data_encontro")
+        )
+    
+    cursor.execute(sql, valores)
+    conn.commit()
+    
+    novo_id = cursor.lastrowid
+    cursor.close()
+    conn.close()
+    
+    return jsonify({"mensagem": "Item criado com sucesso", "id": novo_id}), 201
+
+@app.route("/itens/<int:id>", methods=["PUT"])
+def devolver_item(id):  
+    dados = request.get_json()
+    retirado_por = dados.get("retirado_por")
+    
+    if not retirado_por:
+        return jsonify({"erro": "Informe o nome de quem retirou o item"}), 400
+
+    conn = conectar()
+    cursor = conn.cursor()
+    
+    sql = """""UPDATE itens SET status = %s WHERE id = %s"""
+    
+    
+   
