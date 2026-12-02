@@ -56,7 +56,42 @@ def devolver_item(id):
     conn = conectar()
     cursor = conn.cursor()
     
-    sql = """""UPDATE itens SET status = %s WHERE id = %s"""
+    sql = """UPDATE itens
+    SET status = 'Disponível', retirado_por = %s
+    WHERE id = %s
+    """
+        
     
+    cursor.execute(sql, (retirado_por, id ))
+    conn.commit()
     
-   
+   linhas_afetadas = cursor.rowcount
+    cursor.close()
+    conn.close()
+    
+    if linhas_afetadas == 0:
+        return jsonify({"erro": "Item não encontrado"}), 404
+    
+    return jsonify({"mensagem": "Devolução registrada com sucesso!"}), 200
+
+# [D] Delete - Excluir um registro incorreto pelo ID
+@app.route("/itens/<int:id>", methods=["DELETE"])
+def deletar_item(id):
+    conn = conectar()
+    cursor = conn.cursor()
+    
+    sql = "DELETE FROM itens WHERE id = %s"
+    cursor.execute(sql, (id,)) 
+    conn.commit()
+    
+    linhas_afetadas = cursor.rowcount
+    cursor.close()
+    conn.close()
+    
+    if linhas_afetadas == 0:
+        return jsonify({"erro": "Item não encontrado"}), 404
+    
+    return jsonify({"mensagem": "Item removido do sistema"}), 200
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
