@@ -65,7 +65,7 @@ def devolver_item(id):
     cursor.execute(sql, (retirado_por, id ))
     conn.commit()
     
-   linhas_afetadas = cursor.rowcount
+    linhas_afetadas = cursor.rowcount
     cursor.close()
     conn.close()
     
